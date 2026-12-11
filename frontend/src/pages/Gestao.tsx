@@ -56,7 +56,14 @@ export function Gestao() {
   async function importFile(e: FormEvent) {
     e.preventDefault();
     await action(async () => {
-      const parsed = JSON.parse(importText);
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(importText);
+      } catch {
+        throw new Error(
+          'JSON inválido. Confira o formato: {"alunos":[{"matricula":"...","nome":"..."}]}',
+        );
+      }
       await api(`/salas/${school.salaId}/alunos/importacao`, {
         method: "POST",
         body: jsonBody(parsed),

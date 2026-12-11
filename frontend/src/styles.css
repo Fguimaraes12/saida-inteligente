@@ -188,6 +188,10 @@ small {
   color: #62766d;
   margin-top: 0.4rem;
 }
+small.called {
+  color: #9a5b00;
+  font-weight: 600;
+}
 .empty {
   padding: 2rem 0;
   text-align: center;

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   BrowserRouter,
+  Link,
   Navigate,
   Outlet,
   Route,
@@ -31,15 +32,16 @@ function Shell() {
   return (
     <>
       <header>
-        <a href="/" className="brand">
+        <Link to="/" className="brand">
           ↗ Saída Inteligente
-        </a>
+        </Link>
         {user && (
           <div className="actions">
             <span>{user.usuario}</span>
             <button
               className="secondary"
               onClick={() => {
+                setLogoutError("");
                 void logout().catch((e) => setLogoutError(e.message));
               }}
             >

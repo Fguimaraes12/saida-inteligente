@@ -25,6 +25,10 @@ export function Portaria() {
       active = false;
     };
   }, [data, revision]);
+  // O histórico só representa "hoje" quando nenhuma data foi escolhida.
+  const calledToday = new Map(
+    data ? [] : history.map((item) => [item.aluno.id, item.dataHora]),
+  );
   async function call(id: number, nome: string) {
     if (busy !== null) return;
     setBusy(id);
@@ -82,6 +86,15 @@ export function Portaria() {
                 <div>
                   <strong>{a.nome}</strong>
                   <small>Matrícula {a.matricula}</small>
+                  {calledToday.has(a.id) && (
+                    <small className="called">
+                      Já chamado hoje às{" "}
+                      {new Date(calledToday.get(a.id)!).toLocaleTimeString(
+                        "pt-BR",
+                        { hour: "2-digit", minute: "2-digit" },
+                      )}
+                    </small>
+                  )}
                 </div>
                 <button
                   disabled={busy !== null}
