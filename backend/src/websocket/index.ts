@@ -24,7 +24,8 @@ export function attachSockets(server: HttpServer): Server {
     }
   });
   io.on("connection", (socket) => {
-    const { user, expiresAt } = socket.data.session;
+    const { user, expiresAt, jti } = socket.data.session;
+    void socket.join(`sessao:${jti}`);
     // No client-controlled join events. Scope comes exclusively from the current user.
     void socket.join(
       user.salaId ? `sala:${user.salaId}` : `segmento:${user.segmentoId}`,
@@ -36,6 +37,9 @@ export function attachSockets(server: HttpServer): Server {
     socket.on("disconnect", () => clearTimeout(timeout));
   });
   return io;
+}
+export function disconnectSession(jti: string): void {
+  io?.in(`sessao:${jti}`).disconnectSockets(true);
 }
 export function publishRelease(release: Release): void {
   try {

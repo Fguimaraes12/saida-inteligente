@@ -143,9 +143,17 @@ test(
             (await request("/auth/me", sala)).body.usuario.role,
             "SALA",
           );
+          // Logout revoga só aquela sessão: o mesmo usuário segue logado em outro aparelho.
+          const outroAparelho = await login("gestao");
           assert.match(
-            (await request("/auth/logout", gestao, "POST")).cookie,
+            (await request("/auth/logout", outroAparelho, "POST")).cookie,
             /Expires=Thu, 01 Jan 1970/,
+          );
+          assert.equal((await request("/salas", outroAparelho)).status, 401);
+          assert.equal((await request("/salas", gestao)).status, 200);
+          assert.equal(
+            (await request("/auth/logout", outroAparelho, "POST")).status,
+            204,
           );
         },
       );
