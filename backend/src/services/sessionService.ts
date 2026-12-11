@@ -20,7 +20,7 @@ export const publicUserSelect = {
 } as const;
 export async function authenticateCookie(
   header?: string,
-): Promise<{ user: AuthUser; expiresAt: number }> {
+): Promise<{ user: AuthUser; expiresAt: number; jti: string }> {
   const unauthorized = () =>
     new AppError(
       401,
@@ -33,11 +33,17 @@ export async function authenticateCookie(
   try {
     ({ payload } = await jwtVerify(token, jwtSecret(), {
       algorithms: ["HS256"],
-      requiredClaims: ["sub", "exp", "iat"],
+      requiredClaims: ["sub", "exp", "iat", "jti"],
     }));
   } catch {
     throw unauthorized();
   }
+  const jti = payload.jti!;
+  const revoked = await prisma.sessaoRevogada.findUnique({
+    where: { jti },
+    select: { jti: true },
+  });
+  if (revoked) throw unauthorized();
   const id = Number(payload.sub);
   if (!Number.isSafeInteger(id) || id <= 0) throw unauthorized();
   // Read current permissions so stale JWT claims cannot retain an old scope.
@@ -53,5 +59,15 @@ export async function authenticateCookie(
     (user.role !== "SALA" && scoped !== 0)
   )
     throw unauthorized();
-  return { user, expiresAt: payload.exp! * 1000 };
+  return { user, expiresAt: payload.exp! * 1000, jti };
+}
+export async function revokeSession(jti: string, expiresAt: number) {
+  // Aproveita o logout para apagar revogações cujo token já expirou.
+  await prisma.$transaction([
+    prisma.sessaoRevogada.deleteMany({ where: { expiresAt: { lt: new Date() } } }),
+    prisma.sessaoRevogada.createMany({
+      data: [{ jti, expiresAt: new Date(expiresAt) }],
+      skipDuplicates: true,
+    }),
+  ]);
 }

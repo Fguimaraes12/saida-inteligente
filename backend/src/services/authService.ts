@@ -6,6 +6,7 @@ import { SignJWT } from "jose";
 import { AppError } from "../errors/AppError.js";
 import { usuarioRepository } from "../repositories/usuarioRepository.js";
 import type { LoginInput } from "../schemas/authSchema.js";
+import { randomUUID } from "node:crypto";
 
 const DEFAULT_JWT_EXPIRES_IN = "8h";
 
@@ -75,6 +76,7 @@ export const authService = {
     })
       .setProtectedHeader({ alg: "HS256" })
       .setSubject(String(user.id))
+      .setJti(randomUUID())
       .setIssuedAt()
       .setExpirationTime(expiresIn)
       .sign(secret);
