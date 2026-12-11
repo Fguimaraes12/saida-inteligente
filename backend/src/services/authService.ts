@@ -1,5 +1,6 @@
 import { jwtSecret } from "../config.js";
 import argon2 from "argon2";
+import { randomBytes } from "node:crypto";
 import { SignJWT } from "jose";
 
 import { AppError } from "../errors/AppError.js";
@@ -7,6 +8,12 @@ import { usuarioRepository } from "../repositories/usuarioRepository.js";
 import type { LoginInput } from "../schemas/authSchema.js";
 
 const DEFAULT_JWT_EXPIRES_IN = "8h";
+
+// Usuário inexistente também paga o custo do argon2: o tempo de resposta
+// não revela quais nomes de usuário existem.
+let dummyHash: Promise<string> | undefined;
+const getDummyHash = () =>
+  (dummyHash ??= argon2.hash(randomBytes(32), { type: argon2.argon2id }));
 
 type JwtExpiration = {
   expiresIn: string;
@@ -47,9 +54,10 @@ export const authService = {
   async login({ usuario, senha }: LoginInput) {
     const secret = jwtSecret();
     const user = await usuarioRepository.findByUsername(usuario);
-    const senhaValida = user
-      ? await argon2.verify(user.senhaHash, senha)
-      : false;
+    const senhaValida = await argon2.verify(
+      user?.senhaHash ?? (await getDummyHash()),
+      senha,
+    );
 
     if (!user || !senhaValida) {
       throw new AppError(
