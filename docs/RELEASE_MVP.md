@@ -44,7 +44,7 @@ Este documento prepara a futura integração em develop. Não cria release, bran
 - [ ] Conferir firewall, permissões de arquivos públicos/privados, rate limit considerando NAT, headers e proteção de WebSocket. Não expor backend/PostgreSQL diretamente.
 - [ ] Ativar backups criptografados fora do host, retenção aprovada, alertas e ensaio de restauração com RPO/RTO medidos. Teste local sintético não cobre desastre real.
 - [ ] Configurar monitoração de banco, disco, certificado, erros e notificações; definir acesso e retenção dos logs e dados pessoais.
-- [ ] Aprovar os limites conhecidos: ausência de refresh/revogação central e apresentação histórica vinculada ao cadastro atual. Não presumir auditoria imutável de nomes/sala.
+- [ ] Aprovar os limites conhecidos: ausência de refresh token e apresentação histórica vinculada ao cadastro atual. Não presumir auditoria imutável de nomes/sala.
 - [ ] Revisão final e autorização explícita para branch/tag/release/publicação em trabalho posterior.
 
 ## Sequência de validação após desbloqueio
