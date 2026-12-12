@@ -74,6 +74,7 @@ erDiagram
 - `Aluno` tem somente a Sala atual em `salaId`: a progressão anual futura poderá atualizá-lo em lote. A remoção normal é lógica, com `ativo = false`; alunos do último ano também podem ser inativados.
 - `Liberacao` é um registro histórico permanente, registrado por um usuário Porteiro. A unicidade de `alunoId` e `dataLiberacao` garante no máximo uma liberação por aluno a cada dia.
 - `Gerenciamento` é a auditoria administrativa das ações de cadastro, edição, inativação, reativação e importação, sem duplicar dados de usuário ou aluno.
+- `SessaoRevogada` guarda o `jti` dos tokens encerrados por logout até a expiração deles, para que um token copiado deixe de valer na hora.
 - As relações estruturais e históricas usam `Restrict` em exclusões para preservar a integridade: não se exclui um Segmento com Salas, uma Sala com Alunos, nem Alunos ou Usuários já referenciados no histórico.
 
 Detalhes adicionais de operação poderão ser documentados futuramente em [`/docs`](./docs).
@@ -175,7 +176,7 @@ A porta do Compose é local (`127.0.0.1`), e a conta configurada por POSTGRES_US
 
 Veja [API REST, segurança e eventos Socket.io](docs/API.md), [backlog consultado](docs/BACKLOG_REFERENCE.md), [validações e progresso](docs/MVP_PROGRESS.md) e [preparação de release](docs/RELEASE_MVP.md). O planejamento inicial permanece em [docs/planejamento-mvp.md](docs/planejamento-mvp.md); em divergências, mantêm-se as decisões consolidadas em develop: Segmento, Sala Geral, enums de auditoria, cookie HttpOnly e Argon2id.
 
-Em produção, use HTTPS e frontend/API no mesmo site, com reverse proxy de `/api` e `/socket.io`. FRONTEND_ORIGIN HTTPS explícita agora é exigida na inicialização. O [roteiro de produção](docs/PRODUCTION.md) cobre ambiente, exemplos Nginx/systemd, permissões, banco, credenciais, backup/restauração, monitoramento e `npm run test:production` para smoke local do proxy. Este repositório fornece Compose para o PostgreSQL de desenvolvimento, não provisionamento de produção. O histórico é permanente, mas nomes e sala exibidos em registros antigos acompanham o cadastro atual conforme a modelagem existente. Não há relatórios avançados, edição de chamadas, revogação central de tokens, refresh token nem gestão de credenciais individuais. Consulte os resultados realmente executados em MVP_PROGRESS.md antes de publicar uma release.
+Em produção, use HTTPS e frontend/API no mesmo site, com reverse proxy de `/api` e `/socket.io`. FRONTEND_ORIGIN HTTPS explícita agora é exigida na inicialização. O [roteiro de produção](docs/PRODUCTION.md) cobre ambiente, exemplos Nginx/systemd, permissões, banco, credenciais, backup/restauração, monitoramento e `npm run test:production` para smoke local do proxy. Este repositório fornece Compose para o PostgreSQL de desenvolvimento, não provisionamento de produção. O histórico é permanente, mas nomes e sala exibidos em registros antigos acompanham o cadastro atual conforme a modelagem existente. Não há relatórios avançados, edição de chamadas, refresh token nem gestão de credenciais individuais. O logout revoga o token no servidor (veja [API.md](docs/API.md)). Consulte os resultados realmente executados em MVP_PROGRESS.md antes de publicar uma release.
 
 ---
 

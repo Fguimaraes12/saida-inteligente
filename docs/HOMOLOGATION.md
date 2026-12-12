@@ -164,6 +164,6 @@ Não remova um arquivo de credenciais se pretende preservar seu banco. Para tamb
 - **429 no login:** há rate limit no Nginx. Os testadores podem compartilhar o IP do túnel; aguarde/reduza a frequência antes de ajustar limites conscientemente.
 - **HTTP 403 ou erro de CA no build:** registre o domínio/etapa e ajuste a política ou CA aprovada. Os Dockerfiles aceitam secret BuildKit opcional `proxy_ca` para ambientes com proxy; o build normal no Windows usa a confiança padrão. Não altere dependências ou verificações para contornar a rede.
 - **Segurança da máquina:** esta configuração restringe entrada remota, mas o administrador local/Docker pode ler os segredos. Mantenha computador atualizado, disco protegido e sem compartilhamento público. Não configure cloudflared como serviço permanente.
-- **Produção:** imagens de homologação mantêm CLI Prisma/tsx para o job prepare. Não são uma aprovação da infraestrutura definitiva. Persistem limites do MVP, como ausência de refresh/revogação central e histórico ligado ao cadastro atual.
+- **Produção:** imagens de homologação mantêm CLI Prisma/tsx para o job prepare. Não são uma aprovação da infraestrutura definitiva. Persistem limites do MVP, como ausência de refresh token e histórico ligado ao cadastro atual.
 
 Os testes Linux/Docker executados nesta tarefa e seus limites estão em `MVP_PROGRESS.md`. Docker Desktop/WSL 2, ACLs NTFS, e-mail/PIN real e acesso remoto público não são considerados executados por esta preparação.
