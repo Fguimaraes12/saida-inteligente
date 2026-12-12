@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { execFileSync } from "node:child_process";
+import { execSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import "dotenv/config";
 import { Pool } from "pg";
@@ -39,9 +39,10 @@ test(
         >
       | undefined;
     try {
-      execFileSync("npm", ["run", "prisma:migrate:deploy"], { stdio: "pipe" });
-      execFileSync("npm", ["run", "prisma:seed"], { stdio: "pipe" });
-      execFileSync("npm", ["run", "prisma:seed"], { stdio: "pipe" });
+      // execSync passa pelo shell, que acha o npm.cmd no Windows.
+      execSync("npm run prisma:migrate:deploy", { stdio: "pipe" });
+      execSync("npm run prisma:seed", { stdio: "pipe" });
+      execSync("npm run prisma:seed", { stdio: "pipe" });
       ({ prisma } = await import("../src/database/prisma.js"));
       const client = prisma;
       const { app } = await import("../src/app.js");
