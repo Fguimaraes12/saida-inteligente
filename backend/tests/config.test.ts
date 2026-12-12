@@ -68,7 +68,9 @@ test("segredo JWT ausente, placeholder ou curto é recusado", () => {
   }
 });
 test("seed convencional é bloqueado em produção antes de conectar ao banco", () => {
-  const result = spawnSync("npm", ["run", "prisma:seed"], {
+  // shell: true acha o npm.cmd no Windows.
+  const result = spawnSync("npm run prisma:seed", {
+    shell: true,
     encoding: "utf8",
     env: {
       ...process.env,
